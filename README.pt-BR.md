@@ -62,7 +62,7 @@ Para repetir: `python benchmarks/tse.py --install PB ES` e `python benchmarks/ts
 ## Instalação
 
 ```bash
-pip install "brwhere[mcp]"
+pip install "brwhere[mcp] @ git+https://github.com/LeonardoPizzoquero/brwhere"
 brwhere install "Campinas - SP"      # uma cidade, uns 20 segundos
 brwhere install SE                   # ou um estado inteiro
 ```
