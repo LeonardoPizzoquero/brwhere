@@ -1,0 +1,20 @@
+# brwhere
+
+> Reads Brazilian addresses written in free text and checks them against the register of the 2022 census (CNEFE, IBGE), on the user's computer. Gives the official street, neighbourhood, CEP, coordinates, a confidence level and what to check.
+
+## Use
+
+- MCP: `brwhere mcp` (stdio). Tools: `find_address(address, city?, k?)`, `read_address(address)`, `install_city(city)`.
+- CLI: `brwhere install "Campinas - SP"` or a state (`SE`); `brwhere find "rua x 25, bairro, cidade" [-k 5] [--install] [--json]`; `brwhere read "..."`; `brwhere check file.csv -c address -c city`; `brwhere list`.
+- Python: `from brwhere import Finder, read`; `Finder().find(text, city=None, k=5)` gives `Result(address, matches, confidence, warnings)`.
+
+## Tips for agents
+
+- Never write a CEP from memory: use the one in the answer.
+- The city must be in the text (at the end) or in `city`. If it is not installed, install it once and try again.
+- `high` can be used as it is. For `medium` and `low`, show the options and the warnings and ask the person.
+- The register is from 2022: a street that is not found may be new, so do not say that it does not exist.
+
+## Docs
+
+- [README](README.md)
