@@ -161,9 +161,16 @@ class Register:
 
     def points(self, spot: Spot) -> list[Point]:
         """Every house number of a street, with its place on the map."""
+        return self.points_of([spot]).get(spot.id, [])
+
+    def points_of(self, spots: Iterable[Spot]) -> dict[int, list[Point]]:
+        """The same for several streets, by the id of the spot."""
         with closing(self._connect()) as db:
-            row = db.execute("SELECT points FROM spot WHERE id = ?", (spot.id,)).fetchone()
-        return _unpack(row[0]) if row else []
+            found = [
+                db.execute("SELECT id, points FROM spot WHERE id = ?", (spot.id,)).fetchone()
+                for spot in spots
+            ]
+        return {row[0]: _unpack(row[1]) for row in found if row}
 
     def add_file(self, city: City, archive: Path | str) -> int:
         """Add a city from its CNEFE zip file. Returns how many addresses it has."""

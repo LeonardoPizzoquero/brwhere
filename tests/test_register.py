@@ -10,7 +10,7 @@ CAMPINAS = find_city("Campinas - SP")
 
 
 def test_a_city_is_kept_by_street_neighbourhood_and_cep(register):
-    assert register.installed() == {"3509502": 158}
+    assert register.installed() == {"3509502": 466}
     spots = register.spots(CAMPINAS)
     assert len([s for s in spots if s.street == "RUA DAS FLORES"]) == 2
     flowers = next(s for s in spots if s.neighbourhood == "CAMBUI")
@@ -55,7 +55,7 @@ def test_install_downloads_only_what_is_missing(tmp_path, monkeypatch):
     register = Register(tmp_path / "new")
     seen = []
     register.install([CAMPINAS], lambda city, n: seen.append((str(city), n)))
-    assert seen == [("Campinas - SP", 158)]
+    assert seen == [("Campinas - SP", 466)]
     assert asked[0].endswith("/Municipio/35_SP/")
     assert asked[1].endswith("/35_SP/3509502_CAMPINAS.zip")
     register.install([CAMPINAS])

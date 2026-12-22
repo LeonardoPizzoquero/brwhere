@@ -23,7 +23,7 @@ STREET_TYPES = frozenset(
 
 PLACE_TYPES = frozenset(
     "POVOADO CONJUNTO LOTEAMENTO BAIRRO SITIO FAZENDA ASSENTAMENTO DISTRITO COHAB RESIDENCIAL VILA"
-    " COMUNIDADE ALDEIA PARQUE JARDIM".split()
+    " COMUNIDADE ALDEIA PARQUE JARDIM SETOR".split()
 )
 
 _NUMBERS = dict(
@@ -34,6 +34,9 @@ _NUMBERS = dict(
         strict=True,
     )
 )
+
+_NUMBERS["PRIMEIRO"] = "1"
+_TENS = (["20"], ["30"])
 
 _WORD = re.compile(r"[A-Z0-9]+")
 _THOUSANDS = re.compile(r"(?<=\d)\.(?=\d{3}\b)")  # "1.800"
@@ -69,6 +72,15 @@ def address_words(text: str) -> list[str]:
 
 
 def name_tokens(words: list[str]) -> list[str]:
-    """Letters and digits apart, and small numbers as digits: "SETE DE SETEMBRO" equals "7 DE SETEMBRO"."""
+    """Letters and digits apart, and numbers in one form: "VINTE E SETE" is 27, "03" and "TRES" are 3."""
     parts = [part for word in words for part in re.findall(r"\d+|[A-Z]+", word)]
-    return [_NUMBERS.get(part, part) for part in parts]
+    tokens: list[str] = []
+    for part in parts:
+        token = _NUMBERS.get(part, part)
+        if token.isdigit():
+            token = str(int(token))
+            if tokens[-1:] == ["E"] and tokens[-2:-1] in _TENS and 0 < int(token) < 10:
+                token = str(int(tokens[-2]) + int(token))
+                del tokens[-2:]
+        tokens.append(token)
+    return tokens

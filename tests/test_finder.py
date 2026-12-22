@@ -45,10 +45,55 @@ def test_a_number_that_is_not_in_the_register(finder):
     assert "number 999 is not in the register" in result.warnings
 
 
+def test_a_street_that_is_only_similar(finder):
+    result = finder.find("avenida campos moura, centro, campinas")
+    assert result.confidence != "high"
+    assert "the street name is only similar" in result.warnings
+
+
 def test_a_street_that_does_not_exist(finder):
     result = finder.find("avenida juscelino kubitschek 10, campinas")
     assert result.confidence == "low"
     assert "the street name is only similar" in result.warnings
+
+
+def test_the_house_number_chooses_between_streets_with_the_same_name(finder):
+    result = finder.find("rua das acacias 742, campinas")
+    assert result.matches[0].neighbourhood == "BELA VISTA"
+    assert finder.find("rua das acacias 12, campinas").matches[0].neighbourhood == "BOA VISTA"
+
+
+def test_a_number_that_is_missing_counts_by_the_ones_around_it(finder):
+    assert finder.find("rua das acacias 805, campinas").matches[0].neighbourhood == "BELA VISTA"
+
+
+def test_the_road_of_a_settlement_is_named_after_it(finder):
+    result = finder.find("rua principal, pedra lisa, campinas")
+    best = result.matches[0]
+    assert (best.street, best.neighbourhood) == ("ESTRADA PEDRA LISA", "PEDRA LISA")
+    assert result.confidence != "high"  # the name of the street is another one
+    assert "the street name is only similar" in result.warnings
+
+
+@pytest.mark.parametrize("text", ["rua 27", "rua 027", "rua vinte e sete"])
+def test_numbers_as_names_have_one_form(finder, text):
+    result = finder.find(f"{text}, setor aeroporto, campinas")
+    assert (result.matches[0].street, result.confidence) == ("RUA VINTE E SETE", "high")
+
+
+def test_the_centre_has_two_names(finder):
+    assert finder.find("rua das rosas, centro, campinas").matches[0].neighbourhood == "SETOR CENTRAL"
+
+
+def test_the_map_brings_streets_next_to_the_written_neighbourhood(finder):
+    result = finder.find("rua das palmas, sol nascente, campinas")
+    assert [m.cep for m in result.matches[:3]] == ["13220000", "13220001", "13230000"]
+
+
+def test_the_score_is_a_share(finder):
+    matches = finder.find("rua dos ipes, campinas").matches
+    assert all(0 <= m.score <= 1 for m in matches)
+    assert matches[0].score + matches[1].score == pytest.approx(1, abs=0.01)
 
 
 def test_which_city(finder):

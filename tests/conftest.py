@@ -31,6 +31,17 @@ STREETS = [
     ("13050000", "VILA NOVA", "RUA", "", "A 51", range(1, 9), -22.950, -47.080),
     ("13050001", "VILA NOVA", "RUA", "", "A 52", range(1, 9), -22.955, -47.081),
     ("13100000", "POVOADO DA SERRA", "RUA", "", "PRINCIPAL", [0, 0, 0], -22.990, -47.200),
+    ("13100000", "PEDRA LISA", "ESTRADA", "", "PEDRA LISA", [0, 0, 0], -22.800, -47.300),
+    ("13200000", "BOA VISTA", "RUA", "", "DAS ACACIAS", range(1, 90), -22.850, -47.000),
+    ("13210000", "BELA VISTA", "RUA", "", "DAS ACACIAS", range(700, 800), -22.700, -47.150),
+    ("13220000", "SOL NASCENTE", "RUA", "", "DOS IPES", range(1, 30), -22.600, -47.400),
+    ("13230000", "PLANALTO", "RUA", "", "DOS IPES", range(1, 40), -22.500, -47.000),
+    ("13220000", "SOL NASCENTE NOVO", "RUA", "", "DAS PALMAS", range(1, 9), -22.600, -47.400),
+    ("13220001", "ESTACAO", "RUA", "", "DAS PALMAS", range(1, 9), -22.603, -47.401),
+    ("13230000", "PLANALTO", "RUA", "", "DAS PALMAS", range(1, 9), -22.500, -47.000),
+    ("13240000", "SETOR AEROPORTO", "RUA", "", "VINTE E SETE", range(1, 9), -22.400, -47.300),
+    ("13250000", "SETOR CENTRAL", "RUA", "", "DAS ROSAS", range(1, 9), -22.450, -47.350),
+    ("13260000", "RETIRO", "RUA", "", "DAS ROSAS", range(1, 9), -22.300, -47.200),
 ]
 
 

@@ -5,7 +5,7 @@ from brwhere.finder import Finder, Match, Result
 from brwhere.reader import Address, read
 from brwhere.register import NotInstalledError, Register
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Address",
