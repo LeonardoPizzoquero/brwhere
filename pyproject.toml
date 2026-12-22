@@ -1,6 +1,6 @@
 [project]
 name = "brwhere"
-version = "0.1.0"
+version = "0.2.0"
 description = "Read Brazilian addresses written in free text and check them against the 2022 census register: street, neighbourhood, CEP, coordinates and confidence. Library, CLI and MCP server."
 readme = "README.md"
 license = "MIT"

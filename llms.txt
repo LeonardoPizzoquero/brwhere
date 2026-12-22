@@ -6,7 +6,7 @@
 
 - MCP: `brwhere mcp` (stdio). Tools: `find_address(address, city?, k?)`, `read_address(address)`, `install_city(city)`.
 - CLI: `brwhere install "Campinas - SP"` or a state (`SE`); `brwhere find "rua x 25, bairro, cidade" [-k 5] [--install] [--json]`; `brwhere read "..."`; `brwhere check file.csv -c address -c city`; `brwhere list`.
-- Python: `from brwhere import Finder, read`; `Finder().find(text, city=None, k=5)` gives `Result(address, matches, confidence, warnings)`.
+- Python: `from brwhere import Finder, read`; `Finder().find(text, city=None, k=5)` gives `Result(address, matches, confidence, warnings)`. `Match.score` goes from 0 to 1: the share of the likelihood at that place.
 
 ## Tips for agents
 

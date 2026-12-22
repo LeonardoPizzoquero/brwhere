@@ -8,11 +8,12 @@ computador: sem chave de API, e nenhum endereço sai da máquina.**
 [English](README.md)
 
 ```
-$ brwhere find "av fernandes lima 1500, farol, maceio"
-AVENIDA FERNANDES LIMA, FAROL, Maceió - AL, 57050-000
-  -9.64040, -35.73519
+$ brwhere find "r. pe cicero 410, centro, juazeiro do norte"
+RUA PADRE CICERO, CENTRO, Juazeiro do Norte - CE, 63010-020
+  -7.20194, -39.31846
   confidence: high
-  check: number 1500 is not in the register
+  check: it could also be RUA PADRE CICERO, SALESIANOS, 63050208
+  check: number 410 is not in the register
 ```
 
 Um modelo de linguagem separa bem as partes de um endereço, mas não tem como saber se a rua existe e pode
@@ -27,22 +28,27 @@ Medidos **uma única vez**, com o código congelado, em dois estados que não fo
 Os endereços são reais: locais de votação das eleições de 2024, digitados pelos cartórios eleitorais e publicados
 pelo [TSE](https://dadosabertos.tse.jus.br/). A rua está certa quando tem um endereço a até 300 metros do local de votação.
 
-| | Paraíba | Espírito Santo |
-|---|---|---|
-| Endereços | 1.411 | 1.595 |
-| **Rua certa em primeiro** | **86,0%** | **70,1%** |
-| Rua certa entre as 5 primeiras | 92,0% | 75,3% |
-| Mesmo CEP do TSE | 77,5% | 60,3% |
+| | Ceará, 0.1 | Ceará, **0.2** | Paraná, 0.1 | Paraná, **0.2** |
+|---|---|---|---|---|
+| Endereços | 2.949 | 2.949 | 3.698 | 3.698 |
+| **Rua certa em primeiro** | 84,6% | **87,4%** | 86,2% | **91,2%** |
+| Rua certa entre as 5 primeiras | 90,9% | 92,5% | 92,1% | 94,4% |
+| Mesmo CEP do TSE | 71,7% | 72,4% | 79,7% | 80,9% |
 
-| Confiança, nos dois estados | Respostas | Acertos |
-|---|---|---|
-| high (alta) | 60% | **94,4%** |
-| medium (média) | 22% | 72,4% |
-| low (baixa) | 18% | 26,8% |
+| Confiança, nos dois estados | Respostas, 0.1 | Acertos, 0.1 | Respostas, **0.2** | Acertos, **0.2** |
+|---|---|---|---|---|
+| high (alta) | 66% | 95,0% | 72% | **96,5%** |
+| medium (média) | 24% | 78,9% | 14% | 84,6% |
+| low (baixa) | 10% | 40,2% | 13% | 56,7% |
 
-**Por que o Espírito Santo foi tão pior:** um em cada cinco endereços de lá é "Rua Principal" ou "Rua Projetada",
-nomes que se repetem em todo povoado, e só 68% dos locais têm no cadastro uma rua com o nome escrito a até
-300 metros (na Paraíba, 79%). Espere o mesmo em áreas rurais de outros estados.
+**Esta foi a segunda tentativa.** A primeira 0.2 não passou no teste, em Tocantins e Santa Catarina: era melhor no
+total, mas pior em Tocantins, e a confiança "high" só acertou 90,8%. Ela não sabia que "Rua 03" é "Rua Três" nem que
+"Setor" lá é um tipo de bairro. Isso foi corrigido, os dois estados viraram dados de desenvolvimento, e a
+tabela acima vem de dois estados novos.
+
+**Espere menos em áreas rurais.** O Espírito Santo é o estado mais difícil que medimos. Em 600 endereços de lá, usados no
+desenvolvimento e com um critério mais duro (o nome também precisa ser parecido), a rua certa veio em primeiro em 65,3% dos
+casos com a 0.1 e em 72,0% com a 0.2. Um em cada cinco é "Rua Principal" ou "Rua Projetada", nomes que se repetem em todo povoado.
 
 **Contra um modelo de linguagem.** Em 300 endereços de outros dois estados, a primeira versão do brwhere e o
 Claude Opus 5.6, lendo o mesmo texto e usando a mesma busca, empataram: 86,0% e 86,3%. Quando o Opus teve
@@ -57,7 +63,7 @@ O que saber sobre esses números:
   pouco mais de 300 metros.
 - Vale usar o nível de confiança: veja quanto cada um acerta.
 
-Para repetir: `python benchmarks/tse.py --install PB ES` e `python benchmarks/tse.py PB ES`.
+Para repetir: `python benchmarks/tse.py --install CE PR` e `python benchmarks/tse.py CE PR`.
 
 ## Instalação
 
@@ -114,14 +120,19 @@ O modelo entende a conversa, e o brwhere confirma o endereço. Há também uma
    bairro. As abreviações são escritas por extenso ("Dep." vira "Deputado").
 2. **Comparação**: o nome da rua é comparado com todas as ruas da cidade, sem ligar para acentos, ordem das palavras e
    pequenos erros. Números e letras soltas no nome pesam bastante, porque "Rua A 51" não é "Rua A 52".
-3. **Escolha**: o bairro e o CEP decidem entre ruas com o mesmo nome.
-4. **Dúvida**: a confiança cai quando o nome é só parecido, quando o bairro não bate ou quando outro lugar
-   serve quase tão bem.
+3. **Escolha**: entre ruas de nome parecido, conta o número da casa (a rua tem esse número, ou outros perto
+   dele?), o CEP e o bairro, pelo nome ou pelo lugar no mapa. Em "Rua Principal, Pedra Lisa", o povoado diz
+   mais que a rua, e a resposta pode ser "Estrada Pedra Lisa".
+4. **Dúvida**: o `score` é a parcela de chance que cai naquele lugar, entre tudo o que é parecido. A confiança usa
+   essa parcela, a semelhança dos nomes e se o bairro, o CEP ou o número confirmam.
+
+As regras do passo 3 saíram de 48 gerações do [evolab](https://github.com/LeonardoPizzoquero/evolab) no problema
+[`address-choice`](evolab/address-choice/README.md). O programa vencedor tinha 38 KB; as cinco regras que faziam a
+maior parte do trabalho foram reescritas aqui.
 
 ## Limites
 
 - O cadastro é de **2022**. Faltam ruas mais novas, e os CEPs são os que os recenseadores tinham.
-- O número da casa é informado, mas ainda não ajuda a escolher a rua.
 - Endereços rurais ("sítio, km 12") muitas vezes não estão no cadastro de um jeito que dê para achar.
 - Os nomes dos bairros são os do Censo, em maiúsculas e sem acentos.
 

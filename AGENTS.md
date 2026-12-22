@@ -35,6 +35,8 @@ pip install -e ".[mcp,dev]"
 | `src/brwhere/reader.py` | `read`: one line of text into an `Address` |
 | `src/brwhere/register.py` | downloads CNEFE city by city and keeps it in SQLite |
 | `src/brwhere/similarity.py` | how alike two streets or two neighbourhoods are |
+| `src/brwhere/place.py` | the neighbourhoods of a city: how alike their names are, and where they are on the map |
+| `evolab/address-choice/` | the [evolab](https://github.com/LeonardoPizzoquero/evolab) problem behind the rules of the finder |
 | `src/brwhere/finder.py` | `Finder`: scores the streets, and judges how sure the answer is |
 | `src/brwhere/batch.py` | CSV files |
 | `src/brwhere/cli.py`, `mcp_server.py` | CLI and MCP tools |
@@ -45,7 +47,7 @@ pip install -e ".[mcp,dev]"
 - **English only in code**; Portuguese only as data and in `README.pt-BR.md`.
 - **Never invent**: the street, the neighbourhood and the CEP of a match always come from the register.
 - **Say the doubt**: anything that lowers the confidence also gives a warning that a person can read.
-- **Benchmark honesty**: SE, AL, RN, MS, PB and ES are development states. A state used once for a final
+- **Benchmark honesty**: SE, AL, RN, MS, PB, ES, PI, RO, TO, SC, CE and PR are development states. A state used once for a final
   test is spent: pick new ones for the next claim, freeze the code first, and publish the result as it is.
 - **No register and no addresses in the repository**, not even samples. Tests use a made-up city.
 - `rapidfuzz` is the only dependency. `mcp` is optional and imported only by the server.
