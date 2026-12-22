@@ -63,7 +63,7 @@ Reproduce with `python benchmarks/tse.py --install PB ES` and `python benchmarks
 ## Install
 
 ```bash
-pip install "brwhere[mcp] @ git+https://github.com/LeonardoPizzoquero/brwhere"
+pip install "brwhere[mcp]"
 brwhere install "Campinas - SP"      # one city, about 20 seconds
 brwhere install SE                   # or a whole state
 ```
