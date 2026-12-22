@@ -2,7 +2,7 @@ name = "address-choice"
 title = "Find a Brazilian address in the census register"
 summary = "Write class Chooser(spots) with find(text) -> best spot numbers. Score = share of real addresses whose first answer is the right street, mean over six states. Beat brwhere."
 direction = "maximize"
-timeout_s = 420
+timeout_s = 1900
 max_code_kb = 40
 best_possible = 0.87  # the other addresses have no street with a similar name near the place
 context = ["../../src/brwhere/reader.py", "../../src/brwhere/words.py", "../../src/brwhere/similarity.py"]

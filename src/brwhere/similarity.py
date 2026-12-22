@@ -12,6 +12,27 @@ _SHORTLIST = 60
 _DIFFERENT_CODE = 12.0  # "RUA A 51" and "RUA A 52": numbers and single letters are the name
 _DIFFERENT_TYPE = 3.0
 
+_LINKS = frozenset(["DE", "DA", "DO", "DAS", "DOS", "E"])
+_GENERIC = _LINKS | frozenset(
+    [
+        "PRINCIPAL",
+        "PROJETADA",
+        "PROJETADO",
+        "CENTRAL",
+        "GERAL",
+        "VICINAL",
+        "RURAL",
+        "MUNICIPAL",
+        "ESTADUAL",
+        "FEDERAL",
+        "RUA",
+        "SEM",
+        "NOME",
+        "DENOMINACAO",
+    ]
+)
+_BEFORE_NAMES = STREET_TYPES | PLACE_TYPES | _LINKS | {"PARA", "O", "A"}
+
 
 class StreetName:
     """A street name prepared for many comparisons."""
@@ -42,6 +63,19 @@ def shortlist(wanted: StreetName, texts: Sequence[str]) -> set[int]:
         found = process.extract(wanted.text, texts, scorer=scorer, processor=None, limit=_SHORTLIST)
         best.update(position for _, _, position in found)
     return best
+
+
+def without_type(name: str) -> str:
+    """The name itself: "SANTA CLARA" for "POVOADO DE SANTA CLARA" and for "ESTRADA PARA SANTA CLARA"."""
+    words = name.split()
+    while len(words) > 1 and words[0] in _BEFORE_NAMES:
+        words = words[1:]
+    return " ".join(words)
+
+
+def is_generic(name: StreetName) -> bool:
+    """Names that many places repeat, such as "RUA PRINCIPAL", "RUA PROJETADA" or "RUA 3"."""
+    return all(t in _GENERIC or t.isdigit() or len(t) <= 2 for t in name.text.split())
 
 
 def _bare(name: str) -> str:
