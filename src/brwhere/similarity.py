@@ -80,7 +80,7 @@ def is_generic(name: StreetName) -> bool:
 
 def _bare(name: str) -> str:
     words = [w for w in name.split() if w not in PLACE_TYPES and w not in {"ZONA", "RURAL", "URBANA"}]
-    return " ".join(words) or name
+    return "CENTRO" if words == ["CENTRAL"] else " ".join(words) or name
 
 
 def neighbourhood_similarity(a: str, b: str) -> float:

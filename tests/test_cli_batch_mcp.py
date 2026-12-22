@@ -44,7 +44,7 @@ def test_read_list_and_install(register, monkeypatch, capsys):
     assert main(["read", ADDRESS]) == 0
     assert json.loads(capsys.readouterr().out)["street"] == "RUA DAS FLORES"
     assert main(["list"]) == 0
-    assert capsys.readouterr().out == "Campinas - SP: 442 addresses\n"
+    assert capsys.readouterr().out == "Campinas - SP: 466 addresses\n"
     monkeypatch.setattr(Register, "install", lambda self, cities, report: report(cities[0], 1234))
     assert main(["install", "Santos - SP"]) == 0
     assert capsys.readouterr().out == "Santos - SP: 1,234 addresses\n"
@@ -91,7 +91,7 @@ def test_mcp_tools(register, monkeypatch):
     assert "no city" in mcp_server.find_address("rua x")["error"]
     assert mcp_server.read_address(ADDRESS)["number"] == 25
     monkeypatch.setattr(Register, "install", lambda self, cities: None)
-    assert mcp_server.install_city("Campinas - SP") == {"installed": "Campinas - SP", "addresses": 442}
+    assert mcp_server.install_city("Campinas - SP") == {"installed": "Campinas - SP", "addresses": 466}
     assert "no Brazilian city" in mcp_server.install_city("Springfield")["error"]
 
 

@@ -27,7 +27,6 @@ from brwhere.words import STREET_TYPES
 
 CITIES_IN_MEMORY = 16
 _CUT = 25.0  # street names this much less alike than the best one are dropped
-_WORST = 57.0  # below this nothing was right: better to say that there is nothing similar
 _CUT_ECHO = 35.0
 # Points on top of the likeness of the street names, which goes from 0 to 100
 _NEAR = 22.0  # inside the written neighbourhood
@@ -149,10 +148,10 @@ class Finder:
         near = _NEAR_GENERIC if generic else _NEAR
         names = _similar_names(address, wanted, streets, generic)
         ranked = []
-        for i, similarity in names.items():
+        for i, (similarity, points) in names.items():
             for spot in streets.spots[streets.names[i]]:
                 places = [streets.neighbourhoods.nearness(name, spot) for name in address.neighbourhoods]
-                score = similarity + near * max(places, default=0.0)
+                score = points + near * max(places, default=0.0)
                 score += min(_MAX_SIZE, _SIZE * math.log10(1 + spot.addresses))
                 score += _SAME_CEP if address.cep and address.cep == spot.cep else 0.0
                 ranked.append(_Ranked(spot, similarity, score))
@@ -162,12 +161,12 @@ class Finder:
 
 def _similar_names(
     address: Address, wanted: StreetName, streets: _Streets, generic: bool
-) -> dict[int, float]:
-    """How alike the street names are, by position. Streets named after the written place count too:
-    "RUA PRINCIPAL, PEDRA LISA" may be "ESTRADA PEDRA LISA" in the register."""
+) -> dict[int, tuple[float, float]]:
+    """How alike the street names are and the points of each, by position. Streets named after the written
+    place get points too: "RUA PRINCIPAL, PEDRA LISA" may be "ESTRADA PEDRA LISA" in the register."""
     close = {i: street_similarity(wanted, streets.prepared[i]) for i in shortlist(wanted, streets.texts)}
     top = max(close.values(), default=0.0)
-    found = {i: similarity for i, similarity in close.items() if similarity >= max(_WORST, top - _CUT)}
+    found = {i: similarity for i, similarity in close.items() if similarity >= top - _CUT}
     places = [(name, _ECHO_GENERIC if generic else _ECHO) for name in address.neighbourhoods]
     if address.street.split()[0] not in STREET_TYPES:
         places.append((address.street, _ECHO_STREET))
@@ -186,7 +185,11 @@ def _similar_names(
         for _, similarity, i in echoes:
             found[i] = max(found.get(i, 0.0), similarity - penalty)
     lowest = max(found.values(), default=0.0) - _CUT_ECHO
-    return {i: similarity for i, similarity in found.items() if similarity >= lowest}
+    return {
+        i: (close[i] if i in close else street_similarity(wanted, streets.prepared[i]), points)
+        for i, points in found.items()
+        if points >= lowest
+    }
 
 
 def _number_bonus(number: int | None, points: Sequence[Point]) -> float:

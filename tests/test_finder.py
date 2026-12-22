@@ -53,8 +53,8 @@ def test_a_street_that_is_only_similar(finder):
 
 def test_a_street_that_does_not_exist(finder):
     result = finder.find("avenida juscelino kubitschek 10, campinas")
-    assert (result.confidence, result.matches) == ("none", ())
-    assert result.warnings == ("nothing similar in the register",)
+    assert result.confidence == "low"
+    assert "the street name is only similar" in result.warnings
 
 
 def test_the_house_number_chooses_between_streets_with_the_same_name(finder):
@@ -68,8 +68,21 @@ def test_a_number_that_is_missing_counts_by_the_ones_around_it(finder):
 
 
 def test_the_road_of_a_settlement_is_named_after_it(finder):
-    best = finder.find("rua principal, pedra lisa, campinas").matches[0]
+    result = finder.find("rua principal, pedra lisa, campinas")
+    best = result.matches[0]
     assert (best.street, best.neighbourhood) == ("ESTRADA PEDRA LISA", "PEDRA LISA")
+    assert result.confidence != "high"  # the name of the street is another one
+    assert "the street name is only similar" in result.warnings
+
+
+@pytest.mark.parametrize("text", ["rua 27", "rua 027", "rua vinte e sete"])
+def test_numbers_as_names_have_one_form(finder, text):
+    result = finder.find(f"{text}, setor aeroporto, campinas")
+    assert (result.matches[0].street, result.confidence) == ("RUA VINTE E SETE", "high")
+
+
+def test_the_centre_has_two_names(finder):
+    assert finder.find("rua das rosas, centro, campinas").matches[0].neighbourhood == "SETOR CENTRAL"
 
 
 def test_the_map_brings_streets_next_to_the_written_neighbourhood(finder):

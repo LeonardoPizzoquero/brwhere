@@ -39,6 +39,9 @@ STREETS = [
     ("13220000", "SOL NASCENTE NOVO", "RUA", "", "DAS PALMAS", range(1, 9), -22.600, -47.400),
     ("13220001", "ESTACAO", "RUA", "", "DAS PALMAS", range(1, 9), -22.603, -47.401),
     ("13230000", "PLANALTO", "RUA", "", "DAS PALMAS", range(1, 9), -22.500, -47.000),
+    ("13240000", "SETOR AEROPORTO", "RUA", "", "VINTE E SETE", range(1, 9), -22.400, -47.300),
+    ("13250000", "SETOR CENTRAL", "RUA", "", "DAS ROSAS", range(1, 9), -22.450, -47.350),
+    ("13260000", "RETIRO", "RUA", "", "DAS ROSAS", range(1, 9), -22.300, -47.200),
 ]
 
 
